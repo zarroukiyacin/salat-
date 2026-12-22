@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">المواقيت</string>
+    <string name="app_subtitle">مواقيت الصلاة والشروق</string>
+
+    <!-- Navigation & Actions -->
+    <string name="nav_home">المواقيت</string>
+    <string name="nav_location">الموقع</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="action_refresh_gps">تحديث عبر GPS</string>
+    <string name="action_save">حفظ وتطبيق</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_reset_adjustments">إعادة ضبط التعديلات</string>
+    <string name="action_prev_day">اليوم السابق</string>
+    <string name="action_next_day">اليوم التالي</string>
+    <string name="action_today">اليوم</string>
+    <string name="action_use_device_tz">المنطقة الزمنية للجهاز</string>
+    <string name="action_grant_permission">منح إذن الموقع</string>
+
+    <!-- Prayer Names -->
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_sunrise">الشروق</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_jummah">الجمعة</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
+
+    <!-- Status & Countdown -->
+    <string name="label_next_prayer">الصلاة القادمة</string>
+    <string name="label_next_event_sunrise">الحدث القادم</string>
+    <string name="label_time_remaining">الوقت المتبقي</string>
+    <string name="label_now">الآن</string>
+    <string name="label_passed">انقضت</string>
+    <string name="label_midnight">منتصف الليل</string>
+    <string name="label_last_third">الثلث الأخير</string>
+    <string name="label_day_length">طول النهار</string>
+    <string name="label_qibla">اتجاه القبلة</string>
+    <string name="label_sun_arc">مسار الشمس اليومي</string>
+    <string name="label_current_time">الوقت الحالي</string>
+
+    <!-- Location Screen -->
+    <string name="location_title">تحديد الموقع الجغرافي</string>
+    <string name="location_auto_title">التحديد التلقائي عبر GPS</string>
+    <string name="location_auto_desc">استخدم مستشعر الموقع في الجهاز لحساب المواقيت بدقة لمكانك الحالي.</string>
+    <string name="location_manual_title">إدخال الإحداثيات يدوياً</string>
+    <string name="location_manual_desc">أدخل خط العرض وخط الطول لحساب المواقيت لأي نقطة في العالم.</string>
+    <string name="location_city_label">اسم الموقع أو المدينة</string>
+    <string name="location_city_placeholder">مثال: مكة المكرمة</string>
+    <string name="location_latitude_label">خط العرض (Latitude)</string>
+    <string name="location_longitude_label">خط الطول (Longitude)</string>
+    <string name="location_elevation_label">الارتفاع بالأمتار (اختياري)</string>
+    <string name="location_presets_title">مدن عالمية سريعة</string>
+    <string name="location_search_placeholder">ابحث عن مدينة…</string>
+    <string name="location_mode_gps">تلقائي (GPS)</string>
+    <string name="location_mode_manual">يدوي</string>
+    <string name="location_status_locating">جاري تحديد موقعك الجغرافي…</string>
+    <string name="location_status_updated">تم تحديث الموقع بنجاح</string>
+    <string name="location_status_permission_needed">يلزم منح إذن الوصول للموقع لتفعيل التحديد التلقائي.</string>
+    <string name="location_status_gps_disabled">خدمة الموقع (GPS) غير مفعّلة في الجهاز. يمكنك إدخال الإحداثيات يدوياً أو اختيار مدينة.</string>
+    <string name="location_status_failed">تعذّر الحصول على إشارة الموقع حالياً. يرجى المحاولة مجدداً أو إدخال الإحداثيات يدوياً.</string>
+    <string name="error_invalid_latitude">خط العرض يجب أن يكون بين ‎-90‎ و ‎90</string>
+    <string name="error_invalid_longitude">خط الطول يجب أن يكون بين ‎-180‎ و ‎180</string>
+    <string name="error_invalid_number">يرجى إدخال قيمة رقمية صحيحة</string>
+    <string name="label_coordinates">الإحداثيات</string>
+    <string name="label_timezone">المنطقة الزمنية</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">إعدادات الحساب والعرض</string>
+    <string name="settings_method_title">طريقة الحساب الفلكية</string>
+    <string name="settings_asr_title">المذهب في حساب العصر</string>
+    <string name="settings_high_lat_title">قاعدة خطوط العرض العليا</string>
+    <string name="settings_adjustments_title">تعديل الدقائق يدوياً</string>
+    <string name="settings_adjustments_desc">أضف أو اطرح دقائق لمطابقة تقويم المسجد المحلي.</string>
+    <string name="settings_display_title">خيارات العرض</string>
+    <string name="settings_24h_title">نظام ٢٤ ساعة</string>
+    <string name="settings_24h_desc">عرض الأوقات بصيغة 18:30 بدلاً من 06:30 م</string>
+    <string name="settings_arabic_digits_title">الأرقام العربية الشرقية</string>
+    <string name="settings_arabic_digits_desc">استخدام الأرقام (٠١٢٣٤٥٦٧٨٩) بدلاً من (0123456789)</string>
+    <string name="settings_show_seconds_title">إظهار الثواني</string>
+    <string name="settings_show_seconds_desc">عرض الثواني في الساعة الرقمية والعد التنازلي</string>
+    <string name="settings_tv_mode_title">وضع شاشة التلفاز</string>
+    <string name="settings_tv_mode_desc">تخطيط أفقي عريض مخصص لأجهزة Android TV وجهاز التحكم عن بُعد</string>
+    <string name="settings_layout_auto">تلقائي</string>
+    <string name="settings_layout_tv">شاشة تلفاز</string>
+    <string name="settings_layout_mobile">هاتف</string>
+    <string name="settings_layout_mode">نمط الواجهة</string>
+
+    <!-- Method Names -->
+    <string name="method_mwl">رابطة العالم الإسلامي</string>
+    <string name="method_umm_al_qura">أم القرى (مكة المكرمة)</string>
+    <string name="method_egypt">الهيئة المصرية العامة للمساحة</string>
+    <string name="method_karachi">جامعة العلوم الإسلامية بكراتشي</string>
+    <string name="method_isna">الجمعية الإسلامية بأمريكا الشمالية (ISNA)</string>
+    <string name="method_morocco">وزارة الأوقاف والشؤون الإسلامية (المغرب)</string>
+    <string name="method_algeria">وزارة الشؤون الدينية (الجزائر)</string>
+    <string name="method_tunisia">وزارة الشؤون الدينية (تونس)</string>
+    <string name="method_uoif">اتحاد المنظمات الإسلامية (فرنسا)</string>
+    <string name="method_dubai">دائرة الشؤون الإسلامية (دبي)</string>
+    <string name="method_turkey">رئاسة الشؤون الدينية (تركيا)</string>
+
+    <!-- Asr Juristic Methods -->
+    <string name="asr_standard">الجمهور (الشافعي، المالكي، الحنبلي)</string>
+    <string name="asr_hanafi">الحنفي</string>
+
+    <!-- High Latitude Rules -->
+    <string name="high_lat_middle">منتصف الليل</string>
+    <string name="high_lat_seventh">سُبع الليل</string>
+    <string name="high_lat_angle">حسب زاوية الشمس</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_hero_sky">خلفية سماء الفجر وقباب المسجد</string>
+    <string name="cd_app_emblem">شعار تطبيق المواقيت</string>
+    <string name="cd_increase_minute">زيادة دقيقة واحدة</string>
+    <string name="cd_decrease_minute">إنقاص دقيقة واحدة</string>
+    <string name="cd_gps_icon">أيقونة تحديد الموقع</string>
+    <string name="cd_settings_icon">أيقونة الإعدادات</string>
+</resources>

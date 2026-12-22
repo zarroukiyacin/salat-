@@ -1,0 +1,6 @@
+{
+  "name": "المواقيت",
+  "description": "تطبيق لحساب وعرض مواقيت الصلاة ووقت الشروق بدقة تلقائياً أو عبر الإحداثيات الجغرافية، متوافق مع الهواتف وأجهزة تلفاز أندرويد",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

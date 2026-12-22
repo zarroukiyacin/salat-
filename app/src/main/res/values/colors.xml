@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="midnight_navy">#FF07111F</color>
+    <color name="twilight_navy">#FF0D1E33</color>
+    <color name="sanctuary_gold">#FFE5C158</color>
+    <color name="oasis_emerald">#FF2EC4B6</color>
+    <color name="dawn_amber">#FFF4A261</color>
+    <color name="ivory_moonlight">#FFF6F2E9</color>
+</resources>
