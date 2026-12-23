@@ -57,8 +57,8 @@ import com.example.model.PrayerEntry
 import com.example.model.PrayerType
 import com.example.ui.GpsStatus
 import com.example.ui.MainUiState
+import com.example.ui.components.AppHeaderLogo
 import com.example.ui.components.DateNavigatorBar
-import com.example.ui.components.GeometricStarEmblem
 import com.example.ui.components.NightTelemetryGrid
 import com.example.ui.components.SolarArcCard
 import com.example.ui.components.prayerAccentColor
@@ -161,9 +161,9 @@ fun MobileHomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        GeometricStarEmblem(
-                            modifier = Modifier.size(32.dp),
-                            tint = SanctuaryGold
+                        AppHeaderLogo(
+                            height = 42.dp,
+                            fallbackSize = 32.dp
                         )
                         Column {
                             Text(

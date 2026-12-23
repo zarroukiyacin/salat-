@@ -12,11 +12,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Schedule
@@ -47,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.model.LayoutPreference
 import com.example.ui.PrayerViewModel
+import com.example.ui.components.TickerBanner
 import com.example.ui.screens.LocationScreen
 import com.example.ui.screens.MobileHomeScreen
 import com.example.ui.screens.SettingsScreen
@@ -140,86 +146,105 @@ private fun AlMawaqitApp(
             containerColor = MidnightNavy,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
+                val tickerText = uiState.tickerMessage?.messageAr.orEmpty()
                 if (!isTvLayout) {
-                    NavigationBar(
-                        containerColor = TwilightNavy.copy(alpha = 0.96f),
-                        contentColor = SanctuaryGold,
-                        windowInsets = WindowInsets.navigationBars
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        TickerBanner(
+                            messageAr = tickerText,
+                            isTvLayout = false
+                        )
+                        NavigationBar(
+                            containerColor = TwilightNavy.copy(alpha = 0.96f),
+                            contentColor = SanctuaryGold,
+                            windowInsets = WindowInsets.navigationBars
+                        ) {
+                            NavigationBarItem(
+                                selected = currentScreen == AppScreen.HOME,
+                                onClick = { currentScreen = AppScreen.HOME },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (currentScreen == AppScreen.HOME) {
+                                            Icons.Rounded.Schedule
+                                        } else {
+                                            Icons.Outlined.Schedule
+                                        },
+                                        contentDescription = stringResource(R.string.nav_home)
+                                    )
+                                },
+                                label = { Text(stringResource(R.string.nav_home)) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = ChampagneFocus,
+                                    selectedTextColor = ChampagneFocus,
+                                    indicatorColor = SanctuaryEmerald,
+                                    unselectedIconColor = MistSlate,
+                                    unselectedTextColor = MistSlate
+                                ),
+                                modifier = Modifier.testTag("nav_home_tab")
+                            )
+                            NavigationBarItem(
+                                selected = currentScreen == AppScreen.LOCATION,
+                                onClick = { currentScreen = AppScreen.LOCATION },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (currentScreen == AppScreen.LOCATION) {
+                                            Icons.Rounded.LocationOn
+                                        } else {
+                                            Icons.Outlined.LocationOn
+                                        },
+                                        contentDescription = stringResource(R.string.nav_location)
+                                    )
+                                },
+                                label = { Text(stringResource(R.string.nav_location)) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = ChampagneFocus,
+                                    selectedTextColor = ChampagneFocus,
+                                    indicatorColor = SanctuaryEmerald,
+                                    unselectedIconColor = MistSlate,
+                                    unselectedTextColor = MistSlate
+                                ),
+                                modifier = Modifier.testTag("nav_location_tab")
+                            )
+                            NavigationBarItem(
+                                selected = currentScreen == AppScreen.SETTINGS,
+                                onClick = { currentScreen = AppScreen.SETTINGS },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (currentScreen == AppScreen.SETTINGS) {
+                                            Icons.Rounded.Settings
+                                        } else {
+                                            Icons.Outlined.Settings
+                                        },
+                                        contentDescription = stringResource(R.string.nav_settings)
+                                    )
+                                },
+                                label = { Text(stringResource(R.string.nav_settings)) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = ChampagneFocus,
+                                    selectedTextColor = ChampagneFocus,
+                                    indicatorColor = SanctuaryEmerald,
+                                    unselectedIconColor = MistSlate,
+                                    unselectedTextColor = MistSlate
+                                ),
+                                modifier = Modifier.testTag("nav_settings_tab")
+                            )
+                        }
+                    }
+                } else if (tickerText.isNotBlank()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 36.dp, vertical = 10.dp)
                     ) {
-                        NavigationBarItem(
-                            selected = currentScreen == AppScreen.HOME,
-                            onClick = { currentScreen = AppScreen.HOME },
-                            icon = {
-                                Icon(
-                                    imageVector = if (currentScreen == AppScreen.HOME) {
-                                        Icons.Rounded.Schedule
-                                    } else {
-                                        Icons.Outlined.Schedule
-                                    },
-                                    contentDescription = stringResource(R.string.nav_home)
-                                )
-                            },
-                            label = { Text(stringResource(R.string.nav_home)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = ChampagneFocus,
-                                selectedTextColor = ChampagneFocus,
-                                indicatorColor = SanctuaryEmerald,
-                                unselectedIconColor = MistSlate,
-                                unselectedTextColor = MistSlate
-                            ),
-                            modifier = Modifier.testTag("nav_home_tab")
-                        )
-                        NavigationBarItem(
-                            selected = currentScreen == AppScreen.LOCATION,
-                            onClick = { currentScreen = AppScreen.LOCATION },
-                            icon = {
-                                Icon(
-                                    imageVector = if (currentScreen == AppScreen.LOCATION) {
-                                        Icons.Rounded.LocationOn
-                                    } else {
-                                        Icons.Outlined.LocationOn
-                                    },
-                                    contentDescription = stringResource(R.string.nav_location)
-                                )
-                            },
-                            label = { Text(stringResource(R.string.nav_location)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = ChampagneFocus,
-                                selectedTextColor = ChampagneFocus,
-                                indicatorColor = SanctuaryEmerald,
-                                unselectedIconColor = MistSlate,
-                                unselectedTextColor = MistSlate
-                            ),
-                            modifier = Modifier.testTag("nav_location_tab")
-                        )
-                        NavigationBarItem(
-                            selected = currentScreen == AppScreen.SETTINGS,
-                            onClick = { currentScreen = AppScreen.SETTINGS },
-                            icon = {
-                                Icon(
-                                    imageVector = if (currentScreen == AppScreen.SETTINGS) {
-                                        Icons.Rounded.Settings
-                                    } else {
-                                        Icons.Outlined.Settings
-                                    },
-                                    contentDescription = stringResource(R.string.nav_settings)
-                                )
-                            },
-                            label = { Text(stringResource(R.string.nav_settings)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = ChampagneFocus,
-                                selectedTextColor = ChampagneFocus,
-                                indicatorColor = SanctuaryEmerald,
-                                unselectedIconColor = MistSlate,
-                                unselectedTextColor = MistSlate
-                            ),
-                            modifier = Modifier.testTag("nav_settings_tab")
+                        TickerBanner(
+                            messageAr = tickerText,
+                            isTvLayout = true
                         )
                     }
                 }
             }
         ) { innerPadding ->
-            val safePadding = if (isTvLayout) PaddingValues(0.dp) else innerPadding
+            val safePadding = innerPadding
 
             when (currentScreen) {
                 AppScreen.HOME -> {
@@ -231,7 +256,8 @@ private fun AlMawaqitApp(
                             onOpenSettings = { currentScreen = AppScreen.SETTINGS },
                             onPrevDay = { viewModel.shiftDay(-1) },
                             onNextDay = { viewModel.shiftDay(1) },
-                            onResetToday = { viewModel.resetToToday() }
+                            onResetToday = { viewModel.resetToToday() },
+                            modifier = Modifier.padding(bottom = safePadding.calculateBottomPadding())
                         )
                     } else {
                         MobileHomeScreen(

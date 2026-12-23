@@ -113,6 +113,8 @@
     <!-- Content Descriptions -->
     <string name="cd_hero_sky">خلفية سماء الفجر وقباب المسجد</string>
     <string name="cd_app_emblem">شعار تطبيق المواقيت</string>
+    <string name="cd_header_logo">شعار التطبيق الرسمي</string>
+    <string name="cd_ticker_banner">شريط الرسائل والإعلانات</string>
     <string name="cd_increase_minute">زيادة دقيقة واحدة</string>
     <string name="cd_decrease_minute">إنقاص دقيقة واحدة</string>
     <string name="cd_gps_icon">أيقونة تحديد الموقع</string>

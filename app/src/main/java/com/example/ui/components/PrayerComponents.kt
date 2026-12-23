@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -58,6 +59,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -65,6 +68,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
 import com.example.R
 import com.example.model.PrayerType
 import com.example.ui.theme.ChampagneFocus
@@ -172,6 +177,70 @@ fun GeometricStarEmblem(
             style = stroke
         )
     }
+}
+
+const val HEADER_LOGO_URL =
+    "https://www.affaires-religieuses.tn/storage/app/public/settings/January2021/x7559MWzXXXa1RYQr2A3.png"
+
+/**
+ * Displays the user-supplied logo at the top of the app using Coil with caching,
+ * framed in a refined ivory-and-gold badge for crisp contrast on midnight navy,
+ * and falling back gracefully to [GeometricStarEmblem] when offline.
+ */
+@Composable
+fun AppHeaderLogo(
+    modifier: Modifier = Modifier,
+    height: Dp = 42.dp,
+    maxWidth: Dp = 148.dp,
+    fallbackSize: Dp = 32.dp
+) {
+    val context = LocalContext.current
+    val request = remember(context) {
+        ImageRequest.Builder(context)
+            .data(HEADER_LOGO_URL)
+            .crossfade(true)
+            .build()
+    }
+    val logoDescription = stringResource(R.string.cd_header_logo)
+
+    SubcomposeAsyncImage(
+        model = request,
+        contentDescription = logoDescription,
+        contentScale = ContentScale.Fit,
+        modifier = modifier
+            .height(height)
+            .widthIn(max = maxWidth)
+            .testTag("app_header_logo"),
+        loading = {
+            GeometricStarEmblem(
+                modifier = Modifier.size(fallbackSize),
+                tint = SanctuaryGold.copy(alpha = 0.7f)
+            )
+        },
+        error = {
+            GeometricStarEmblem(
+                modifier = Modifier.size(fallbackSize),
+                tint = SanctuaryGold
+            )
+        },
+        success = { painterState ->
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = IvoryMoonlight.copy(alpha = 0.94f),
+                border = BorderStroke(1.dp, SubtleGoldBorder)
+            ) {
+                androidx.compose.foundation.Image(
+                    painter = painterState.painter,
+                    contentDescription = logoDescription,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .height(height)
+                        .widthIn(max = maxWidth)
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
+        }
+    )
 }
 
 /**

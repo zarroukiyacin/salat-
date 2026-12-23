@@ -58,8 +58,8 @@ import com.example.model.PrayerEntry
 import com.example.model.PrayerType
 import com.example.ui.GpsStatus
 import com.example.ui.MainUiState
+import com.example.ui.components.AppHeaderLogo
 import com.example.ui.components.FocusableSanctuaryCard
-import com.example.ui.components.GeometricStarEmblem
 import com.example.ui.components.NightTelemetryGrid
 import com.example.ui.components.SolarArcCard
 import com.example.ui.components.TvActionPill
@@ -149,9 +149,10 @@ fun TvHomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    GeometricStarEmblem(
-                        modifier = Modifier.size(44.dp),
-                        tint = SanctuaryGold
+                    AppHeaderLogo(
+                        height = 54.dp,
+                        maxWidth = 188.dp,
+                        fallbackSize = 44.dp
                     )
                     Column {
                         Row(

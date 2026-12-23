@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.CityPresets
 import com.example.data.GpsFetchResult
 import com.example.data.LocationHelper
+import com.example.data.RemoteMessageRepository
+import com.example.data.RemoteTickerMessage
 import com.example.data.SettingsRepository
 import com.example.domain.ArabicFormatters
 import com.example.domain.HijriDateHelper
@@ -71,12 +73,14 @@ data class MainUiState(
     val currentTimeText: String = "",
     val utcOffsetText: String = "",
     val gpsStatus: GpsStatus = GpsStatus.Idle,
+    val tickerMessage: RemoteTickerMessage? = null,
     val isLoaded: Boolean = false
 )
 
 class PrayerViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = SettingsRepository(application)
+    private val tickerRepository = RemoteMessageRepository(application)
 
     private val nowMillisFlow = MutableStateFlow(System.currentTimeMillis())
     private val dayOffsetFlow = MutableStateFlow(0)
@@ -86,9 +90,10 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
         repository.preferencesFlow,
         nowMillisFlow,
         dayOffsetFlow,
-        gpsStatusFlow
-    ) { prefs, nowMs, dayOffset, gpsStatus ->
-        buildUiState(prefs, nowMs, dayOffset, gpsStatus)
+        gpsStatusFlow,
+        tickerRepository.cachedMessageFlow
+    ) { prefs, nowMs, dayOffset, gpsStatus, tickerMessage ->
+        buildUiState(prefs, nowMs, dayOffset, gpsStatus, tickerMessage)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -107,6 +112,7 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
             nowMs = System.currentTimeMillis(),
             dayOffset = 0,
             gpsStatus = GpsStatus.Idle,
+            tickerMessage = null,
             isLoaded = false
         )
     )
@@ -118,6 +124,13 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
                 delay(1_000L)
             }
         }
+        // Poll remote JSON announcement immediately and then every 5 minutes
+        viewModelScope.launch {
+            while (isActive) {
+                tickerRepository.fetchAndCacheMessage()
+                delay(5 * 60 * 1_000L)
+            }
+        }
     }
 
     private fun buildUiState(
@@ -125,6 +138,7 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
         nowMs: Long,
         dayOffset: Int,
         gpsStatus: GpsStatus,
+        tickerMessage: RemoteTickerMessage?,
         isLoaded: Boolean = true
     ): MainUiState {
         val tz = TimeZone.getTimeZone(prefs.location.timeZoneId)
@@ -194,6 +208,7 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
             ),
             utcOffsetText = ArabicFormatters.formatUtcOffset(prefs.location.timeZoneId, nowMs),
             gpsStatus = gpsStatus,
+            tickerMessage = tickerMessage,
             isLoaded = isLoaded
         )
     }
