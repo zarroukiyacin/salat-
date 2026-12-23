@@ -123,7 +123,7 @@ class RemoteMessageRepository(private val context: Context) {
                 instanceFollowRedirects = true
                 setRequestProperty("Accept", "application/json")
                 setRequestProperty("Cache-Control", "no-cache")
-                setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) AlMawaqit/1.0")
+                setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Tawqit/1.0")
             }
 
             val code = connection.responseCode

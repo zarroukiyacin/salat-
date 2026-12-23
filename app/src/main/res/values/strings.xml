@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">المواقيت</string>
+    <string name="app_name">Tawqit</string>
     <string name="app_subtitle">مواقيت الصلاة والشروق</string>
 
     <!-- Navigation & Actions -->
@@ -112,7 +112,7 @@
 
     <!-- Content Descriptions -->
     <string name="cd_hero_sky">خلفية سماء الفجر وقباب المسجد</string>
-    <string name="cd_app_emblem">شعار تطبيق المواقيت</string>
+    <string name="cd_app_emblem">شعار تطبيق Tawqit</string>
     <string name="cd_header_logo">شعار التطبيق الرسمي</string>
     <string name="cd_ticker_banner">شريط الرسائل والإعلانات</string>
     <string name="cd_increase_minute">زيادة دقيقة واحدة</string>
