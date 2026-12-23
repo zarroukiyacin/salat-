@@ -12,7 +12,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocationOn
@@ -56,7 +54,7 @@ import com.example.ui.components.TickerBanner
 import com.example.ui.screens.LocationScreen
 import com.example.ui.screens.MobileHomeScreen
 import com.example.ui.screens.SettingsScreen
-import com.example.ui.screens.TvHomeScreen
+import com.example.ui.screens.TvMosqueDesignScreen
 import com.example.ui.theme.AlMawaqitTheme
 import com.example.ui.theme.ChampagneFocus
 import com.example.ui.theme.MidnightNavy
@@ -146,7 +144,10 @@ private fun AlMawaqitApp(
             containerColor = MidnightNavy,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
-                val tickerText = uiState.tickerMessage?.messageAr.orEmpty()
+                val tickerText = uiState.tickerMessage
+                    ?.takeIf { it.isActive }
+                    ?.messageAr
+                    .orEmpty()
                 if (!isTvLayout) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         TickerBanner(
@@ -229,35 +230,20 @@ private fun AlMawaqitApp(
                             )
                         }
                     }
-                } else if (tickerText.isNotBlank()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .navigationBarsPadding()
-                            .padding(horizontal = 36.dp, vertical = 10.dp)
-                    ) {
-                        TickerBanner(
-                            messageAr = tickerText,
-                            isTvLayout = true
-                        )
-                    }
                 }
             }
         ) { innerPadding ->
             val safePadding = innerPadding
+            val tvTickerText = uiState.tickerMessage
+                ?.takeIf { it.isActive }
+                ?.messageAr
+                .orEmpty()
 
             when (currentScreen) {
                 AppScreen.HOME -> {
                     if (isTvLayout) {
-                        TvHomeScreen(
-                            uiState = uiState,
-                            onRefreshGps = requestGpsUpdate,
-                            onOpenLocation = { currentScreen = AppScreen.LOCATION },
-                            onOpenSettings = { currentScreen = AppScreen.SETTINGS },
-                            onPrevDay = { viewModel.shiftDay(-1) },
-                            onNextDay = { viewModel.shiftDay(1) },
-                            onResetToday = { viewModel.resetToToday() },
-                            modifier = Modifier.padding(bottom = safePadding.calculateBottomPadding())
+                        TvMosqueDesignScreen(
+                            tickerMessageAr = tvTickerText
                         )
                     } else {
                         MobileHomeScreen(
@@ -295,11 +281,11 @@ private fun AlMawaqitApp(
                     SettingsScreen(
                         uiState = uiState,
                         isTvLayout = isTvLayout,
-                        onSelectMethod = viewModel::updateMethod,
-                        onSelectAsr = viewModel::updateAsrMethod,
-                        onSelectHighLat = viewModel::updateHighLatitudeRule,
+                        onSaveElevation = viewModel::updateElevation,
                         onAdjustMinute = viewModel::adjustPrayerMinute,
                         onResetAdjustments = viewModel::resetAdjustments,
+                        onAdjustIqama = viewModel::adjustIqamaOffset,
+                        onResetIqama = viewModel::resetIqamaOffsets,
                         onToggle24h = { viewModel.updateDisplayOptions(use24HourFormat = it) },
                         onToggleArabicDigits = { viewModel.updateDisplayOptions(useArabicDigits = it) },
                         onToggleShowSeconds = { viewModel.updateDisplayOptions(showSeconds = it) },

@@ -72,6 +72,9 @@ import com.example.ui.theme.IvoryMoonlight
 import com.example.ui.theme.MidnightNavy
 import com.example.ui.theme.MistSlate
 import com.example.ui.theme.OasisEmerald
+import com.example.ui.theme.PrayerTimeGreen
+import com.example.ui.theme.PrayerTimeGreenBright
+import com.example.ui.theme.PrayerTimeGreenMuted
 import com.example.ui.theme.QuietSlate
 import com.example.ui.theme.SanctuaryEmerald
 import com.example.ui.theme.SanctuaryGold
@@ -176,7 +179,7 @@ fun MobileHomeScreen(
                                 color = ChampagneFocus
                             )
                             Text(
-                                text = prefs.method.arabicName,
+                                text = stringResource(R.string.settings_engine_name),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MistSlate,
                                 maxLines = 1,
@@ -464,8 +467,10 @@ private fun HeroCountdownCard(
                         )
                         Text(
                             text = nextPrayerTime,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = IvoryMoonlight.copy(alpha = 0.9f)
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.Bold
+                            ),
+                            color = PrayerTimeGreenBright
                         )
                     }
 
@@ -612,10 +617,9 @@ private fun MobilePrayerRow(
                         fontWeight = FontWeight.Bold
                     ),
                     color = when {
-                        isNext -> ChampagneFocus
-                        isSunrise -> DawnAmber
-                        isPassed -> MistSlate.copy(alpha = 0.72f)
-                        else -> IvoryMoonlight
+                        isNext -> PrayerTimeGreenBright
+                        isPassed -> PrayerTimeGreenMuted
+                        else -> PrayerTimeGreen
                     }
                 )
             }

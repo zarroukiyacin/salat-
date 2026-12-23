@@ -18,6 +18,7 @@ import com.example.model.CalculationMethod
 import com.example.model.CityPreset
 import com.example.model.DailyPrayerSchedule
 import com.example.model.HighLatitudeRule
+import com.example.model.IqamaOffsets
 import com.example.model.LayoutPreference
 import com.example.model.LocationSource
 import com.example.model.PrayerAdjustments
@@ -58,7 +59,7 @@ data class MainUiState(
             country = CityPresets.defaultCity.country,
             latitude = CityPresets.defaultCity.latitude,
             longitude = CityPresets.defaultCity.longitude,
-            elevationMeters = CityPresets.defaultCity.elevationMeters,
+            elevationMeters = 0.0,
             timeZoneId = CityPresets.defaultCity.timeZoneId
         )
     ),
@@ -104,7 +105,7 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
                     country = CityPresets.defaultCity.country,
                     latitude = CityPresets.defaultCity.latitude,
                     longitude = CityPresets.defaultCity.longitude,
-                    elevationMeters = CityPresets.defaultCity.elevationMeters,
+                    elevationMeters = 0.0,
                     timeZoneId = CityPresets.defaultCity.timeZoneId
                 ),
                 method = CityPresets.defaultCity.suggestedMethod
@@ -329,18 +330,26 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
     ) {
         viewModelScope.launch {
             val resolvedName = name.trim().ifEmpty { "إحداثيات مخصّصة" }
+            val safeElev = if (elevationMeters.isFinite()) elevationMeters else 0.0
             repository.saveLocation(
                 SavedLocation(
                     name = resolvedName,
                     country = "",
                     latitude = latitude,
                     longitude = longitude,
-                    elevationMeters = elevationMeters.coerceAtLeast(0.0),
+                    elevationMeters = safeElev,
                     timeZoneId = timeZoneId,
                     source = LocationSource.MANUAL
                 )
             )
             gpsStatusFlow.value = GpsStatus.Success(resolvedName)
+        }
+    }
+
+    fun updateElevation(elevationMeters: Double) {
+        viewModelScope.launch {
+            val safeElev = if (elevationMeters.isFinite()) elevationMeters else 0.0
+            repository.saveElevation(safeElev)
         }
     }
 
@@ -365,6 +374,17 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun resetAdjustments() {
         viewModelScope.launch { repository.saveAdjustments(PrayerAdjustments()) }
+    }
+
+    fun adjustIqamaOffset(type: PrayerType, delta: Int) {
+        viewModelScope.launch {
+            val current = uiState.value.preferences.iqamaOffsets
+            repository.saveIqamaOffsets(current.update(type, delta))
+        }
+    }
+
+    fun resetIqamaOffsets() {
+        viewModelScope.launch { repository.saveIqamaOffsets(IqamaOffsets()) }
     }
 
     fun updateDisplayOptions(

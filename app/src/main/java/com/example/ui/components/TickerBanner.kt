@@ -51,6 +51,7 @@ import com.example.ui.theme.SapphireCard
 fun TickerBanner(
     messageAr: String,
     isTvLayout: Boolean,
+    isCompact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val cleanMessage = messageAr.replace("\n", "   •   ").trim()
@@ -60,13 +61,42 @@ fun TickerBanner(
         exit = fadeOut() + shrinkVertically(),
         modifier = modifier
     ) {
-        val barShape = if (isTvLayout) RoundedCornerShape(16.dp) else RoundedCornerShape(0.dp)
-        val verticalPad = if (isTvLayout) 12.dp else 9.dp
-        val horizontalPad = if (isTvLayout) 18.dp else 12.dp
-        val textSize = if (isTvLayout) 22.sp else 15.sp
-        val lineHeight = if (isTvLayout) 30.sp else 22.sp
-        val iconSize = if (isTvLayout) 24.dp else 18.dp
-        val speed = if (isTvLayout) 56.dp else 44.dp
+        val barShape = if (isTvLayout) RoundedCornerShape(if (isCompact) 12.dp else 16.dp) else RoundedCornerShape(0.dp)
+        val verticalPad = when {
+            isTvLayout && isCompact -> 6.dp
+            isTvLayout -> 11.dp
+            else -> 9.dp
+        }
+        val horizontalPad = when {
+            isTvLayout && isCompact -> 12.dp
+            isTvLayout -> 18.dp
+            else -> 12.dp
+        }
+        val textSize = when {
+            isTvLayout && isCompact -> 15.sp
+            isTvLayout -> 22.sp
+            else -> 15.sp
+        }
+        val lineHeight = when {
+            isTvLayout && isCompact -> 22.sp
+            isTvLayout -> 30.sp
+            else -> 22.sp
+        }
+        val iconSize = when {
+            isTvLayout && isCompact -> 18.dp
+            isTvLayout -> 24.dp
+            else -> 18.dp
+        }
+        val iconBoxSize = when {
+            isTvLayout && isCompact -> 28.dp
+            isTvLayout -> 38.dp
+            else -> 28.dp
+        }
+        val speed = when {
+            isTvLayout && isCompact -> 48.dp
+            isTvLayout -> 56.dp
+            else -> 44.dp
+        }
 
         Column(
             modifier = Modifier
@@ -84,7 +114,7 @@ fun TickerBanner(
                 .testTag("ticker_banner")
         ) {
             HorizontalDivider(
-                thickness = if (isTvLayout) 1.5.dp else 1.dp,
+                thickness = if (isTvLayout && !isCompact) 1.5.dp else 1.dp,
                 color = SanctuaryGold.copy(alpha = 0.65f)
             )
             Row(
@@ -92,11 +122,11 @@ fun TickerBanner(
                     .fillMaxWidth()
                     .padding(horizontal = horizontalPad, vertical = verticalPad),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(if (isTvLayout) 14.dp else 10.dp)
+                horizontalArrangement = Arrangement.spacedBy(if (isTvLayout && !isCompact) 14.dp else 10.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(if (isTvLayout) 38.dp else 28.dp)
+                        .size(iconBoxSize)
                         .clip(CircleShape)
                         .background(SanctuaryGold.copy(alpha = 0.2f)),
                     contentAlignment = Alignment.Center

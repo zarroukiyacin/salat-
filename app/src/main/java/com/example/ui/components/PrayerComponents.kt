@@ -78,6 +78,7 @@ import com.example.ui.theme.IvoryMoonlight
 import com.example.ui.theme.MidnightNavy
 import com.example.ui.theme.MistSlate
 import com.example.ui.theme.OasisEmerald
+import com.example.ui.theme.PrayerTimeGreen
 import com.example.ui.theme.QuietSlate
 import com.example.ui.theme.SanctuaryGold
 import com.example.ui.theme.SapphireCard
@@ -395,7 +396,7 @@ fun SolarArcCard(
                     Text(
                         text = maghribLabel,
                         style = MaterialTheme.typography.titleMedium,
-                        color = IvoryMoonlight
+                        color = PrayerTimeGreen
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
@@ -407,7 +408,7 @@ fun SolarArcCard(
                     Text(
                         text = sunriseLabel,
                         style = MaterialTheme.typography.titleMedium,
-                        color = IvoryMoonlight
+                        color = PrayerTimeGreen
                     )
                 }
             }

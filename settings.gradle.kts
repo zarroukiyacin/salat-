@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Tawqit"
+rootProject.name = "Zitouna Tpray"
 
 include(":app")

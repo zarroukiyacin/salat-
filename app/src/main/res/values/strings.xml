@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Tawqit</string>
+    <string name="app_name">Zitouna Tpray</string>
     <string name="app_subtitle">مواقيت الصلاة والشروق</string>
 
     <!-- Navigation & Actions -->
@@ -87,6 +87,19 @@
     <string name="settings_layout_tv">شاشة تلفاز</string>
     <string name="settings_layout_mobile">هاتف</string>
     <string name="settings_layout_mode">نمط الواجهة</string>
+    <string name="settings_elevation_title">الارتفاع عن سطح البحر (متر)</string>
+    <string name="settings_elevation_desc">يُستخدم لحساب زاوية الأفق في وقت الغروب بدقة. عند تركه فارغاً يُعتمد 0 متر تلقائياً.</string>
+    <string name="settings_elevation_hint">0 (الافتراضي)</string>
+    <string name="settings_elevation_save">حفظ الارتفاع</string>
+    <string name="settings_elevation_current">الارتفاع المُعتمد حالياً</string>
+    <string name="settings_elevation_saved">تم حفظ الارتفاع بنجاح</string>
+    <string name="settings_engine_title">طريقة الحساب المعتمدة</string>
+    <string name="settings_engine_name">حساب فلكي دقيق (IAU 2000B / SALATPC)</string>
+    <string name="settings_engine_summary">الفجر ‎-18° • الشروق ‎-0.83° • الظهر +7 د • العصر (المعادلة الدقيقة) • المغرب ‎-0.83° مع تصحيح الارتفاع +2 د • العشاء ‎-18°</string>
+    <string name="settings_iqama_title">فارق الإقامة بعد الأذان (وضع التلفاز)</string>
+    <string name="settings_iqama_desc">تُعرض بجانب وقت البداية (مثلاً +5، +15) لتحديد موعد بداية الصلاة في المسجد دون تغيير وقت الأذان.</string>
+    <string name="action_reset_iqama">إعادة ضبط الإقامة</string>
+    <string name="label_iqama_short">الإقامة</string>
 
     <!-- Method Names -->
     <string name="method_mwl">رابطة العالم الإسلامي</string>
@@ -112,7 +125,7 @@
 
     <!-- Content Descriptions -->
     <string name="cd_hero_sky">خلفية سماء الفجر وقباب المسجد</string>
-    <string name="cd_app_emblem">شعار تطبيق Tawqit</string>
+    <string name="cd_app_emblem">شعار تطبيق Zitouna Tpray</string>
     <string name="cd_header_logo">شعار التطبيق الرسمي</string>
     <string name="cd_ticker_banner">شريط الرسائل والإعلانات</string>
     <string name="cd_increase_minute">زيادة دقيقة واحدة</string>

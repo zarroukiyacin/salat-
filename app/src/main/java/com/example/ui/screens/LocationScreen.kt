@@ -649,7 +649,7 @@ private fun PresetCityItem(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${ArabicFormatters.formatCoordinates(city.latitude, city.longitude, useArabicDigits)}  •  ${city.suggestedMethod.arabicName}",
+                        text = ArabicFormatters.formatCoordinates(city.latitude, city.longitude, useArabicDigits),
                         style = MaterialTheme.typography.labelSmall,
                         color = MistSlate,
                         maxLines = 1,

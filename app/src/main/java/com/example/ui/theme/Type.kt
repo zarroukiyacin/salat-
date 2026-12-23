@@ -20,6 +20,21 @@ val CairoFontFamily = FontFamily(
     Font(R.font.cairo, FontWeight.Bold)
 )
 
+val ReemKufiFontFamily = FontFamily(
+    Font(R.font.reem_kufi, FontWeight.Normal),
+    Font(R.font.reem_kufi, FontWeight.Medium),
+    Font(R.font.reem_kufi, FontWeight.SemiBold),
+    Font(R.font.reem_kufi, FontWeight.Bold)
+)
+
+val TajawalFontFamily = FontFamily(
+    Font(R.font.tajawal, FontWeight.Normal),
+    Font(R.font.tajawal, FontWeight.Medium),
+    Font(R.font.tajawal, FontWeight.SemiBold),
+    Font(R.font.tajawal, FontWeight.Bold)
+)
+
+
 val AppTypography = Typography(
     displayLarge = TextStyle(
         fontFamily = AmiriFontFamily,

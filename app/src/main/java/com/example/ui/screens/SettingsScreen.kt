@@ -17,35 +17,48 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Landscape
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import java.util.Locale
 import com.example.R
 import com.example.domain.ArabicFormatters
-import com.example.model.AsrJuristicMethod
-import com.example.model.CalculationMethod
-import com.example.model.HighLatitudeRule
 import com.example.model.LayoutPreference
 import com.example.model.PrayerType
 import com.example.ui.MainUiState
@@ -57,6 +70,7 @@ import com.example.ui.theme.IvoryMoonlight
 import com.example.ui.theme.MidnightNavy
 import com.example.ui.theme.MistSlate
 import com.example.ui.theme.OasisEmerald
+import com.example.ui.theme.PrayerTimeGreen
 import com.example.ui.theme.SanctuaryGold
 import com.example.ui.theme.SapphireCard
 import com.example.ui.theme.SubtleGoldBorder
@@ -67,11 +81,11 @@ import com.example.ui.theme.TwilightNavy
 fun SettingsScreen(
     uiState: MainUiState,
     isTvLayout: Boolean,
-    onSelectMethod: (CalculationMethod) -> Unit,
-    onSelectAsr: (AsrJuristicMethod) -> Unit,
-    onSelectHighLat: (HighLatitudeRule) -> Unit,
+    onSaveElevation: (Double) -> Unit,
     onAdjustMinute: (PrayerType, Int) -> Unit,
     onResetAdjustments: () -> Unit,
+    onAdjustIqama: (PrayerType, Int) -> Unit,
+    onResetIqama: () -> Unit,
     onToggle24h: (Boolean) -> Unit,
     onToggleArabicDigits: (Boolean) -> Unit,
     onToggleShowSeconds: (Boolean) -> Unit,
@@ -83,6 +97,15 @@ fun SettingsScreen(
     BackHandler(onBack = onBack)
 
     val prefs = uiState.preferences
+    val currentElevation = if (prefs.location.elevationMeters.isFinite()) prefs.location.elevationMeters else 0.0
+    var elevationInput by rememberSaveable(currentElevation) {
+        mutableStateOf(
+            if (currentElevation == 0.0) ""
+            else if (currentElevation % 1.0 == 0.0) currentElevation.toInt().toString()
+            else String.format(Locale.US, "%.1f", currentElevation)
+        )
+    }
+    var elevationSavedNotice by remember { mutableStateOf(false) }
 
     Box(
         modifier = modifier
@@ -196,56 +219,127 @@ fun SettingsScreen(
                 }
             }
 
-            // Calculation Method
+            // Elevation parameter (used directly by SALATPC sunset dip formula; defaults to 0 m when empty)
             item {
-                SettingsSectionCard(title = stringResource(R.string.settings_method_title)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CalculationMethod.entries.forEach { method ->
-                            val selected = prefs.method == method
-                            val angleSummary = if (method.ishaIntervalMinutes != null) {
-                                "الفجر ${method.fajrAngle}° • العشاء +${method.ishaIntervalMinutes}د"
-                            } else {
-                                "الفجر ${method.fajrAngle}° • العشاء ${method.ishaAngle}°"
-                            }
-                            SelectableOptionRow(
-                                title = method.arabicName,
-                                subtitle = ArabicFormatters.localizeDigits(angleSummary, prefs.useArabicDigits),
-                                selected = selected,
-                                onClick = { onSelectMethod(method) },
-                                testTag = "method_${method.id}"
+                SettingsSectionCard(title = stringResource(R.string.settings_elevation_title)) {
+                    Text(
+                        text = stringResource(R.string.settings_elevation_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MistSlate
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = elevationInput,
+                            onValueChange = {
+                                elevationInput = it
+                                elevationSavedNotice = false
+                            },
+                            placeholder = { Text(stringResource(R.string.settings_elevation_hint)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Landscape,
+                                    contentDescription = null,
+                                    tint = SanctuaryGold
+                                )
+                            },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = SanctuaryGold,
+                                unfocusedBorderColor = SubtleLightBorder,
+                                focusedTextColor = IvoryMoonlight,
+                                unfocusedTextColor = IvoryMoonlight,
+                                cursorColor = SanctuaryGold
+                            ),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("settings_elevation_input")
+                        )
+                        Button(
+                            onClick = {
+                                val parsed = parseElevationInput(elevationInput)
+                                onSaveElevation(parsed)
+                                elevationSavedNotice = true
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = SanctuaryGold,
+                                contentColor = MidnightNavy
+                            ),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.testTag("settings_elevation_save_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.size(6.dp))
+                            Text(
+                                text = stringResource(R.string.settings_elevation_save),
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                            )
+                        }
+                    }
+
+                    val activeElevFormatted = if (currentElevation % 1.0 == 0.0) {
+                        currentElevation.toInt().toString()
+                    } else {
+                        String.format(Locale.US, "%.1f", currentElevation)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "${stringResource(R.string.settings_elevation_current)}: ${
+                                ArabicFormatters.localizeDigits("$activeElevFormatted م", prefs.useArabicDigits)
+                            }",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = OasisEmerald
+                        )
+                        if (elevationSavedNotice) {
+                            Text(
+                                text = stringResource(R.string.settings_elevation_saved),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = ChampagneFocus
                             )
                         }
                     }
                 }
             }
 
-            // Asr & High Latitude
+            // Active Calculation Engine (SALATPC / IAU 2000B)
             item {
-                SettingsSectionCard(title = stringResource(R.string.settings_asr_title)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AsrJuristicMethod.entries.forEach { asr ->
-                            SelectableOptionRow(
-                                title = asr.arabicName,
-                                subtitle = null,
-                                selected = prefs.asrMethod == asr,
-                                onClick = { onSelectAsr(asr) },
-                                testTag = "asr_${asr.id}"
+                SettingsSectionCard(title = stringResource(R.string.settings_engine_title)) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MidnightNavy.copy(alpha = 0.65f),
+                        border = BorderStroke(1.dp, OasisEmerald.copy(alpha = 0.5f))
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.settings_engine_name),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = ChampagneFocus
                             )
-                        }
-                    }
-                }
-            }
-
-            item {
-                SettingsSectionCard(title = stringResource(R.string.settings_high_lat_title)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        HighLatitudeRule.entries.forEach { rule ->
-                            SelectableOptionRow(
-                                title = rule.arabicName,
-                                subtitle = null,
-                                selected = prefs.highLatitudeRule == rule,
-                                onClick = { onSelectHighLat(rule) },
-                                testTag = "high_lat_${rule.id}"
+                            Text(
+                                text = ArabicFormatters.localizeDigits(
+                                    stringResource(R.string.settings_engine_summary),
+                                    prefs.useArabicDigits
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MistSlate
                             )
                         }
                     }
@@ -344,6 +438,103 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            // Per-prayer mosque Iqama offset (+mm) shown beside start time in Android TV / landscape mode
+            item {
+                SettingsSectionCard(title = stringResource(R.string.settings_iqama_title)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_iqama_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MistSlate,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (prefs.iqamaOffsets.hasAnyOffset) {
+                            TextButton(
+                                onClick = onResetIqama,
+                                modifier = Modifier.testTag("reset_iqama_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.RestartAlt,
+                                    contentDescription = null,
+                                    tint = SanctuaryGold,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.size(4.dp))
+                                Text(
+                                    text = stringResource(R.string.action_reset_iqama),
+                                    color = SanctuaryGold,
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                        }
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        PrayerType.entries.filter { it.isObligatory }.forEach { type ->
+                            val offset = prefs.iqamaOffsets.forPrayer(type)
+                            val offsetLabel = if (offset > 0) {
+                                "+${ArabicFormatters.localizeDigits(offset.toString(), prefs.useArabicDigits)}"
+                            } else {
+                                ArabicFormatters.localizeDigits("0 د", prefs.useArabicDigits)
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = type.arabicName,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = IvoryMoonlight
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    IconButton(
+                                        onClick = { onAdjustIqama(type, -1) },
+                                        enabled = offset > 0,
+                                        modifier = Modifier.testTag("iqama_minus_${type.name.lowercase()}")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Remove,
+                                            contentDescription = stringResource(R.string.cd_decrease_minute),
+                                            tint = if (offset > 0) SanctuaryGold else MistSlate.copy(alpha = 0.35f)
+                                        )
+                                    }
+                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                        Text(
+                                            text = offsetLabel,
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                            color = if (offset == 0) MistSlate else PrayerTimeGreen,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier.widthIn(min = 52.dp)
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = { onAdjustIqama(type, 1) },
+                                        enabled = offset < 60,
+                                        modifier = Modifier.testTag("iqama_plus_${type.name.lowercase()}")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Add,
+                                            contentDescription = stringResource(R.string.cd_increase_minute),
+                                            tint = if (offset < 60) SanctuaryGold else MistSlate.copy(alpha = 0.35f)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -407,55 +598,19 @@ private fun SettingsSwitchRow(
     }
 }
 
-@Composable
-private fun SelectableOptionRow(
-    title: String,
-    subtitle: String?,
-    selected: Boolean,
-    onClick: () -> Unit,
-    testTag: String
-) {
-    FocusableSanctuaryCard(
-        onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        backgroundBrush = if (selected) {
-            Brush.linearGradient(listOf(DeepEmerald, SapphireCard))
-        } else {
-            Brush.linearGradient(listOf(MidnightNavy.copy(alpha = 0.65f), MidnightNavy.copy(alpha = 0.65f)))
-        },
-        defaultBorderColor = if (selected) OasisEmerald.copy(alpha = 0.7f) else SubtleLightBorder,
-        focusedScale = 1.02f,
-        testTag = testTag
-    ) { isFocused ->
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (selected || isFocused) ChampagneFocus else IvoryMoonlight
-                )
-                if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MistSlate
-                    )
-                }
-            }
-            if (selected) {
-                Icon(
-                    imageVector = Icons.Rounded.Check,
-                    contentDescription = null,
-                    tint = OasisEmerald,
-                    modifier = Modifier.size(20.dp)
-                )
+private fun parseElevationInput(raw: String): Double {
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty()) return 0.0
+    val normalized = buildString(trimmed.length) {
+        for (ch in trimmed) {
+            when (ch) {
+                in '٠'..'٩' -> append('0' + (ch - '٠'))
+                in '۰'..'۹' -> append('0' + (ch - '۰'))
+                '٫', ',' -> append('.')
+                '−', '–' -> append('-')
+                else -> append(ch)
             }
         }
     }
+    return normalized.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0
 }

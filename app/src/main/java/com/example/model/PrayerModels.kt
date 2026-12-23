@@ -188,12 +188,46 @@ data class PrayerAdjustments(
         get() = fajr != 0 || sunrise != 0 || dhuhr != 0 || asr != 0 || maghrib != 0 || isha != 0
 }
 
+/**
+ * Per-prayer mosque Iqama delay in minutes (+mm) shown beside the start time (HH:mm)
+ * in Android TV / landscape mode. Separate from [PrayerAdjustments], which shifts HH:mm itself.
+ */
+data class IqamaOffsets(
+    val fajr: Int = 0,
+    val dhuhr: Int = 0,
+    val asr: Int = 0,
+    val maghrib: Int = 0,
+    val isha: Int = 0
+) {
+    fun forPrayer(type: PrayerType): Int = when (type) {
+        PrayerType.FAJR -> fajr
+        PrayerType.SUNRISE -> 0
+        PrayerType.DHUHR -> dhuhr
+        PrayerType.ASR -> asr
+        PrayerType.MAGHRIB -> maghrib
+        PrayerType.ISHA -> isha
+    }
+
+    fun update(type: PrayerType, delta: Int): IqamaOffsets = when (type) {
+        PrayerType.FAJR -> copy(fajr = (fajr + delta).coerceIn(0, 60))
+        PrayerType.SUNRISE -> this
+        PrayerType.DHUHR -> copy(dhuhr = (dhuhr + delta).coerceIn(0, 60))
+        PrayerType.ASR -> copy(asr = (asr + delta).coerceIn(0, 60))
+        PrayerType.MAGHRIB -> copy(maghrib = (maghrib + delta).coerceIn(0, 60))
+        PrayerType.ISHA -> copy(isha = (isha + delta).coerceIn(0, 60))
+    }
+
+    val hasAnyOffset: Boolean
+        get() = fajr > 0 || dhuhr > 0 || asr > 0 || maghrib > 0 || isha > 0
+}
+
 data class AppPreferences(
     val location: SavedLocation,
     val method: CalculationMethod = CalculationMethod.MWL,
     val asrMethod: AsrJuristicMethod = AsrJuristicMethod.STANDARD,
     val highLatitudeRule: HighLatitudeRule = HighLatitudeRule.ANGLE_BASED,
     val adjustments: PrayerAdjustments = PrayerAdjustments(),
+    val iqamaOffsets: IqamaOffsets = IqamaOffsets(),
     val use24HourFormat: Boolean = true,
     val useArabicDigits: Boolean = false,
     val showSeconds: Boolean = true,

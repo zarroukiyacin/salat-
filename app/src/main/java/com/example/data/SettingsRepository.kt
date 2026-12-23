@@ -13,6 +13,7 @@ import com.example.model.AppPreferences
 import com.example.model.AsrJuristicMethod
 import com.example.model.CalculationMethod
 import com.example.model.HighLatitudeRule
+import com.example.model.IqamaOffsets
 import com.example.model.LayoutPreference
 import com.example.model.LocationSource
 import com.example.model.PrayerAdjustments
@@ -44,6 +45,12 @@ class SettingsRepository(private val context: Context) {
         val ADJ_MAGHRIB = intPreferencesKey("adj_maghrib")
         val ADJ_ISHA = intPreferencesKey("adj_isha")
 
+        val IQAMA_FAJR = intPreferencesKey("iqama_fajr")
+        val IQAMA_DHUHR = intPreferencesKey("iqama_dhuhr")
+        val IQAMA_ASR = intPreferencesKey("iqama_asr")
+        val IQAMA_MAGHRIB = intPreferencesKey("iqama_maghrib")
+        val IQAMA_ISHA = intPreferencesKey("iqama_isha")
+
         val USE_24H = booleanPreferencesKey("use_24h")
         val USE_ARABIC_DIGITS = booleanPreferencesKey("use_arabic_digits")
         val SHOW_SECONDS = booleanPreferencesKey("show_seconds")
@@ -57,7 +64,7 @@ class SettingsRepository(private val context: Context) {
             country = prefs[Keys.LOC_COUNTRY] ?: defaultCity.country,
             latitude = prefs[Keys.LOC_LAT] ?: defaultCity.latitude,
             longitude = prefs[Keys.LOC_LNG] ?: defaultCity.longitude,
-            elevationMeters = prefs[Keys.LOC_ELEV] ?: defaultCity.elevationMeters,
+            elevationMeters = prefs[Keys.LOC_ELEV] ?: 0.0,
             timeZoneId = prefs[Keys.LOC_TZ] ?: defaultCity.timeZoneId,
             source = runCatching {
                 LocationSource.valueOf(prefs[Keys.LOC_SOURCE] ?: LocationSource.MANUAL.name)
@@ -75,6 +82,13 @@ class SettingsRepository(private val context: Context) {
                 asr = prefs[Keys.ADJ_ASR] ?: 0,
                 maghrib = prefs[Keys.ADJ_MAGHRIB] ?: 0,
                 isha = prefs[Keys.ADJ_ISHA] ?: 0
+            ),
+            iqamaOffsets = IqamaOffsets(
+                fajr = (prefs[Keys.IQAMA_FAJR] ?: 0).coerceIn(0, 60),
+                dhuhr = (prefs[Keys.IQAMA_DHUHR] ?: 0).coerceIn(0, 60),
+                asr = (prefs[Keys.IQAMA_ASR] ?: 0).coerceIn(0, 60),
+                maghrib = (prefs[Keys.IQAMA_MAGHRIB] ?: 0).coerceIn(0, 60),
+                isha = (prefs[Keys.IQAMA_ISHA] ?: 0).coerceIn(0, 60)
             ),
             use24HourFormat = prefs[Keys.USE_24H] ?: true,
             useArabicDigits = prefs[Keys.USE_ARABIC_DIGITS] ?: false,
@@ -98,6 +112,13 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
+    suspend fun saveElevation(elevationMeters: Double) {
+        val safeValue = if (elevationMeters.isFinite()) elevationMeters else 0.0
+        context.prayerDataStore.edit { prefs ->
+            prefs[Keys.LOC_ELEV] = safeValue
+        }
+    }
+
     suspend fun saveMethod(method: CalculationMethod) {
         context.prayerDataStore.edit { it[Keys.METHOD] = method.id }
     }
@@ -118,6 +139,16 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.ADJ_ASR] = adjustments.asr
             prefs[Keys.ADJ_MAGHRIB] = adjustments.maghrib
             prefs[Keys.ADJ_ISHA] = adjustments.isha
+        }
+    }
+
+    suspend fun saveIqamaOffsets(offsets: IqamaOffsets) {
+        context.prayerDataStore.edit { prefs ->
+            prefs[Keys.IQAMA_FAJR] = offsets.fajr
+            prefs[Keys.IQAMA_DHUHR] = offsets.dhuhr
+            prefs[Keys.IQAMA_ASR] = offsets.asr
+            prefs[Keys.IQAMA_MAGHRIB] = offsets.maghrib
+            prefs[Keys.IQAMA_ISHA] = offsets.isha
         }
     }
 
