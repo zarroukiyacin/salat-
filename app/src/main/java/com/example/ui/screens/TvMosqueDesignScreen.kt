@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.MarqueeSpacing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
@@ -28,8 +29,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.ui.theme.AlMawaqitTheme
 import com.example.ui.theme.MosqueCardBottom
 import com.example.ui.theme.MosqueCardTop
@@ -184,16 +189,24 @@ fun TvMosqueDesignScreen(
             val cardSpacing = (14f * s).dp
             val verticalGap = (12f * s).dp
 
-            // Full-bleed radial emerald gradient background
+            // Full-bleed default Zitouna Mosque interior background photo
+            Image(
+                painter = painterResource(id = R.drawable.img_mosque_bg),
+                contentDescription = stringResource(R.string.cd_hero_sky),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            // Balanced translucent emerald radial overlay keeping the mosque architecture
+            // clearly visible while preserving 10-meter contrast for clock & countdown text
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.radialGradient(
                             colorStops = arrayOf(
-                                0.0f to MosqueEmeraldCenter,
-                                0.56f to MosqueEmeraldMid,
-                                1.0f to MosqueEmeraldEdge
+                                0.0f to MosqueEmeraldCenter.copy(alpha = 0.56f),
+                                0.56f to MosqueEmeraldMid.copy(alpha = 0.68f),
+                                1.0f to MosqueEmeraldEdge.copy(alpha = 0.84f)
                             ),
                             center = Offset(
                                 x = constraints.maxWidth * 0.5f,

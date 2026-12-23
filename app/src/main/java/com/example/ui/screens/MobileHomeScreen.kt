@@ -108,35 +108,29 @@ fun MobileHomeScreen(
                 )
             )
     ) {
-        // Atmospheric celestial hero artwork fading smoothly into midnight navy
+        // Full-bleed default Zitouna Mosque interior background visible on all mobile screens
+        Image(
+            painter = painterResource(id = R.drawable.img_mosque_bg),
+            contentDescription = stringResource(R.string.cd_hero_sky),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .alpha(0.55f)
+        )
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(330.dp)
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.img_sky_hero),
-                contentDescription = stringResource(R.string.cd_hero_sky),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .alpha(0.62f)
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colorStops = arrayOf(
-                                0.0f to MidnightNavy.copy(alpha = 0.45f),
-                                0.55f to MidnightNavy.copy(alpha = 0.35f),
-                                0.85f to MidnightNavy.copy(alpha = 0.86f),
-                                1.0f to MidnightNavy
-                            )
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0.0f to MidnightNavy.copy(alpha = 0.50f),
+                            0.45f to MidnightNavy.copy(alpha = 0.58f),
+                            0.85f to MidnightNavy.copy(alpha = 0.78f),
+                            1.0f to MidnightNavy.copy(alpha = 0.88f)
                         )
                     )
-            )
-        }
+                )
+        )
 
         LazyColumn(
             modifier = Modifier

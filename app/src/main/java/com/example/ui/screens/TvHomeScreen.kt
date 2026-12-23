@@ -128,12 +128,12 @@ fun TvHomeScreen(
             .background(MidnightNavy)
     ) {
         Image(
-            painter = painterResource(id = R.drawable.img_sky_hero),
+            painter = painterResource(id = R.drawable.img_mosque_bg),
             contentDescription = stringResource(R.string.cd_hero_sky),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
-                .alpha(0.38f)
+                .alpha(0.50f)
         )
         Box(
             modifier = Modifier
